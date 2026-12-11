@@ -85,6 +85,10 @@ header{max-width:1450px;padding:18px 4%;border-bottom:1px solid var(--ink);align
 .pause-challenge h3.opus-riddle-text,.pause-challenge.opus-shared-riddle>h3.opus-riddle-text{font-family:var(--opus-riddle-site-font,Arial,Helvetica,sans-serif)!important;font-size:clamp(15px,1.15vw,17px)!important;font-weight:400!important;font-style:normal!important;line-height:1.55!important;letter-spacing:normal!important;color:var(--ink,#25251f)!important;}
 .pause-challenge h3.opus-riddle-text .opus-riddle-heading{font-family:inherit!important;font-size:clamp(17px,1.4vw,20px)!important;font-weight:700!important;font-style:normal!important;line-height:1.25!important;letter-spacing:normal!important;color:var(--ink,#25251f)!important;margin:0 0 10px;}
 .pause-challenge h3.opus-riddle-text .opus-riddle-body{font:inherit!important;white-space:pre-wrap;}
+/* OPUS_CUPIDON_CHIFFRE_V5 */
+.opus-cupidon-v3{overflow:visible;isolation:isolate;}
+.opus-cupidon-v3 img{border-radius:50%;width:100%;height:100%;}
+.opus-cupidon-v3 .opus-cupidon-count{position:absolute;top:-3px;right:-3px;z-index:1;display:grid;place-items:center;min-width:19px;height:19px;padding:0 4px;box-sizing:border-box;border-radius:20px;background:#b72c26;color:#fffdf6;border:1px solid #fffdf6;font:700 11px/1 Arial,Helvetica,sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums;}
 </style></head><body><header><div class="brand">PATRIMONIO<small>RÉSIDENCE PRO / VILLA MÉDICIS 2027</small></div><div class="header-right"><span class="mono light">ESPACE DE PILOTAGE</span><div class="session-tools" id="sessionTools" hidden><span class="avatar-team" id="avatarTeam"></span><span class="pill" id="identity"></span><button id="avatarOpen" type="button">Portraits</button><button id="logout" type="button">Déconnexion</button></div><span class="pill" id="modeBadge">Accès équipe</span></div></header><section id="login" class="login-wrap opus-entry">
 <div class="entry-index"><span>ARCHIVES DE TRAVAIL / 2026—2027</span><span>PARIS / ROME</span></div>
 <div class="entry-grid">
@@ -421,6 +425,26 @@ paintPause=function(...args){const result=opusCupidonV3OriginalPaint.apply(this,
 /* OPUS_DEVINETTES_HARMONIE_V4_FONT */
 const opusHarmonieV4Paint = paintPause;
 paintPause=function(...args){const result=opusHarmonieV4Paint.apply(this,args);if(current==='pause'&&pausePage==='challenge'){const root=$('content');if(root){const family=getComputedStyle(document.body).fontFamily;root.querySelectorAll('.pause-challenge').forEach(card=>card.style.setProperty('--opus-riddle-site-font',family));}}return result;};
+/* OPUS_CUPIDON_CHIFFRE_V5_LOGIC */
+function opusCupidonV5Number(badge,n){
+ if(!badge||!Number.isInteger(n)||n<1)return;
+ let number=badge.querySelector('.opus-cupidon-count');
+ if(!number){number=document.createElement('span');number.className='opus-cupidon-count';number.setAttribute('aria-hidden','true');badge.append(number);}
+ number.textContent=String(n);
+ const label=n===1?'Une devinette vous attend':n+' devinettes vous attendent';
+ badge.setAttribute('aria-label',label);badge.title=label+' — Cupidon';
+}
+const opusCupidonV5OriginalStyle=opusCupidonV3Style;
+opusCupidonV3Style=function(root,data,p,page){
+ const result=opusCupidonV5OriginalStyle.apply(this,arguments);
+ if(!root||!data||!p||!Array.isArray(data.challenges))return result;
+ if(page==='menu'){
+  const card=root.querySelector('button[data-pause-page="challenge"]');
+  if(card){const n=data.challenges.filter(c=>opusCupidonV3Pending(c,p)).length;const badge=card.querySelector('.opus-cupidon-v3');if(n&&badge){opusCupidonV5Number(badge,n);card.setAttribute('aria-label','À vous de jouer — '+(n===1?'une devinette vous attend':n+' devinettes vous attendent'));}else if((card.getAttribute('aria-label')||'').startsWith('À vous de jouer — ')&&/devinette/.test(card.getAttribute('aria-label')))card.removeAttribute('aria-label');}
+ }
+ if(page==='challenge')root.querySelectorAll('.pause-challenge.opus-pending-challenge > .opus-cupidon-v3').forEach(badge=>opusCupidonV5Number(badge,1));
+ return result;
+};
 
 initializeAuth();
 
